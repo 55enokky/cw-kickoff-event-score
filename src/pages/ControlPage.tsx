@@ -152,6 +152,35 @@ export default function ControlPage() {
           </section>
         )}
 
+        {/* URL Share */}
+        <section style={styles.section}>
+          <label style={styles.sectionLabel}>URL共有</label>
+          <div style={styles.urlList}>
+            {[
+              { label: 'スコア入力', path: '/input' },
+              { label: '表示画面', path: '/display' },
+              { label: '管理画面', path: '/control' },
+            ].map(({ label, path }) => {
+              const url = `${window.location.origin}${path}?eventId=${eventId}`
+              return (
+                <div key={path} style={styles.urlRow}>
+                  <span style={styles.urlLabel}>{label}</span>
+                  <span style={styles.urlText}>{url}</span>
+                  <button
+                    style={styles.copyButton}
+                    onClick={() => {
+                      navigator.clipboard.writeText(url)
+                      setToast({ msg: `${label}のURLをコピーしました`, type: 'success' })
+                    }}
+                  >
+                    コピー
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
         {/* Nav Links */}
         <div style={styles.navLinks}>
           <a href="/input" style={styles.navLink}>スコア入力</a>
@@ -293,6 +322,45 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: 4,
     fontSize: 11,
     fontWeight: 700,
+  },
+  urlList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 8,
+  },
+  urlRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    padding: '10px 14px',
+    background: 'var(--surface)',
+    border: '1px solid var(--border)',
+    borderRadius: 8,
+  },
+  urlLabel: {
+    fontSize: 13,
+    fontWeight: 700,
+    flexShrink: 0,
+    width: 72,
+  },
+  urlText: {
+    flex: 1,
+    fontSize: 12,
+    color: 'var(--text-muted)',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  copyButton: {
+    flexShrink: 0,
+    background: 'var(--accent)',
+    color: '#fff',
+    border: 'none',
+    borderRadius: 6,
+    padding: '5px 12px',
+    fontSize: 12,
+    fontWeight: 700,
+    cursor: 'pointer',
   },
   navLinks: {
     display: 'flex',
