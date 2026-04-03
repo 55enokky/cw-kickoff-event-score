@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getEventId } from '../lib/eventId'
+import { useAppState } from '../hooks/useAppState'
 import { useGames } from '../hooks/useGames'
 import { useTeams } from '../hooks/useTeams'
 import { useGameScoreStatus } from '../hooks/useGameScoreStatus'
@@ -12,6 +13,7 @@ const GAME_KEY = 'selectedGameId'
 
 export default function InputPage() {
   const eventId = getEventId()
+  const { data: appState } = useAppState(eventId)
   const { data: games } = useGames(eventId)
   const { data: teams } = useTeams(eventId)
 
@@ -59,8 +61,9 @@ export default function InputPage() {
       await upsert({ eventId, gameId, teamId, point })
       setToast({ msg: '登録しました', type: 'success' })
       setPointStr('')
-    } catch {
-      setToast({ msg: '登録に失敗しました', type: 'error' })
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '登録に失敗しました'
+      setToast({ msg, type: 'error' })
     }
   }
 
@@ -74,6 +77,29 @@ export default function InputPage() {
         <p style={{ color: 'var(--text-muted)' }}>
           イベントが設定されていません。<a href="/setup">セットアップ</a>へ
         </p>
+      </div>
+    )
+  }
+
+  if (appState?.phase === 'waiting') {
+    return (
+      <div style={styles.page}>
+        <div style={styles.container}>
+          <h1 style={styles.heading}>スコア入力</h1>
+          <div style={{
+            background: 'var(--surface)',
+            border: '1px solid var(--border)',
+            borderRadius: 12,
+            padding: '32px 24px',
+            textAlign: 'center',
+          }}>
+            <div style={{ fontSize: 48, marginBottom: 16 }}>⏳</div>
+            <p style={{ fontSize: 18, fontWeight: 700 }}>イベント開始前です</p>
+            <p style={{ color: 'var(--text-muted)', marginTop: 8, fontSize: 14 }}>
+              管理画面からイベントを開始してください
+            </p>
+          </div>
+        </div>
       </div>
     )
   }
